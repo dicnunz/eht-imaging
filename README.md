@@ -1,4 +1,4 @@
-# Jansky
+# EHT Imaging
 
 M87 reconstruction from EHT visibilities, repeated after cumulative station removal.
 
