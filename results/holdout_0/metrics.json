@@ -1,0 +1,65 @@
+{
+  "stage": 0,
+  "removed": [],
+  "stations": [
+    "AA",
+    "AP",
+    "AZ",
+    "JC",
+    "LM",
+    "PV",
+    "SM"
+  ],
+  "visibilities": 555,
+  "closure_phases": 208,
+  "flux_jy": 0.6273743153204823,
+  "chisq": {
+    "amp": 3.3859822491963554,
+    "cphase": 0.6103061831697087,
+    "logcamp": 0.59315667771998
+  },
+  "rounds": [
+    {
+      "amp": 3.896325931883721,
+      "cphase": 0.6354449134849022,
+      "logcamp": 0.6054897271391751
+    },
+    {
+      "amp": 3.483165530763209,
+      "cphase": 0.6139072578421246,
+      "logcamp": 0.5962964158931335
+    },
+    {
+      "amp": 3.3859822491963554,
+      "cphase": 0.6103061831697087,
+      "logcamp": 0.59315667771998
+    }
+  ],
+  "seconds": 15.848122358322144,
+  "raw_rows": 7447,
+  "prior_chisq": {
+    "amp": 135.4604904771277,
+    "cphase": 61.13469150179976,
+    "logcamp": 48.33302443580116
+  },
+  "field_uas": 128,
+  "restoring_beam_uas": 20,
+  "data_terms": {
+    "amp": 10,
+    "cphase": 100,
+    "logcamp": 100
+  },
+  "max_iterations_per_round": 250,
+  "convergence": "fixed iteration budget; not a proof of global convergence",
+  "heldout_visibilities": 139,
+  "heldout_chisq": {
+    "amp": 4.899104827489496,
+    "cphase": 0.9311014772521802,
+    "logcamp": 1.675271641520976
+  },
+  "heldout_prior_chisq": {
+    "amp": 127.57431443297344,
+    "cphase": 50.41264731105319,
+    "logcamp": 50.01786253559281
+  }
+}

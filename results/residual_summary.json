@@ -1,0 +1,5 @@
+{
+  "closure_phase_wrapped_rms_deg": 36.424373993076365,
+  "closure_phase_standardized_rms": 0.8813397108100505,
+  "note": "2 degree systematic floor; 5 percent amplitude uncertainty propagated to closures; correlated closure samples; no pixel degrees-of-freedom subtraction"
+}
