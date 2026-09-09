@@ -10,7 +10,7 @@ These are independent positive-pixel optimizations from the same Gaussian starti
 
 ## Run
 
-Python 3.12 and FFmpeg are required. The checked-in results were produced on Linux with a CPU; reconstruction took about one minute for all five stages in this environment.
+Python 3.12, FFmpeg (including ffprobe), and the DejaVu Sans fonts are required. The renderer expects the Debian/Ubuntu `fonts-dejavu-core` paths under `/usr/share/fonts/truetype/dejavu/`. The checked-in results were produced on Linux with a CPU; reconstruction took about one minute for all five stages in this environment.
 
 ```bash
 python -m venv .venv
@@ -32,7 +32,7 @@ The input is the EHT Collaboration's **April 11, 2017 low-band M87 observation**
 
 The solver is [eht-imaging](https://github.com/achael/eht-imaging), called through its Python API with direct Fourier transforms. It optimizes a 48 × 48 positive image over 128 μas. The circular Gaussian prior has 60 μas FWHM and a 0.6 Jy compact-flux target. A 5% amplitude uncertainty floor is propagated into the data errors; closure phases have an additional 2° floor.
 
-The objective combines amplitudes, closure phases and log closure amplitudes with weights 10, 100 and 100. Regularizers are entropy relative to the prior, squared total variation, total flux and image centroid, with weights 1, 1, 100 and 100. Three L-BFGS rounds use at most 250 iterations each; the current solution is blurred by 20 then 10 μas before the later rounds. Every station subset starts again from the Gaussian. The final display is blurred to 20 μas, including the sparse arrays; this common display beam does **not** imply equal resolving power. Some rounds reach the iteration budget, so convergence to a unique or global optimum is not claimed.
+The objective combines amplitudes, closure phases and log closure amplitudes with weights 10, 100 and 100. Regularizers are entropy relative to the prior, squared total variation, total flux and image centroid, with weights 1, 1, 100 and 100. Three L-BFGS rounds use at most 250 iterations each; the current solution is blurred by 20 then 10 μas before the later rounds. Every station subset starts again from the Gaussian. The final display is blurred to 20 μas, including the sparse arrays; this common display beam does **not** imply equal resolving power. Some rounds reach the iteration budget, so convergence to a unique or global optimum is not claimed. Detailed optimizer termination messages and iteration counts were not retained for these saved runs; the recorded metrics contain the three round-end misfits and configured iteration budget.
 
 | Removed cumulatively | Telescopes | Averaged visibilities | Closure phases |
 |---|---:|---:|---:|
@@ -58,7 +58,7 @@ A separate fit reserves every fifth complete time bin before imaging, so all bas
 
 This checks prediction beyond fitted rows, but neighbouring samples from the same observation are not an independent observing campaign. `demo/diagnostics.png` plots measured and predicted amplitudes and closure phases; machine-readable residuals are in `results/residuals.npz`.
 
-`verify.py` checks source hashes, FITS/array agreement, positivity, common priors, strict nested baseline subsets, weighted data-fit improvement over the prior, held-out improvement and the video's size and duration. It does not prove image fidelity. Lower χ² after removing data does not mean a more accurate image.
+`verify.py` rebuilds the observations from the hash-verified UVFITS and checks exact station-filtered UV rows, FITS/array/restoration agreement, positivity and the common Gaussian prior. It recomputes fitted and held-out data terms from the saved FITS, checks them against JSON metrics, and independently checks improvement over the prior. The required video must exist, have the expected dimensions and duration, and pass a complete FFmpeg decode. It does not prove image fidelity. Lower χ² after removing data does not mean a more accurate image.
 
 ## Scope and credits
 
