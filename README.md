@@ -1,5 +1,8 @@
 # EHT Imaging
 
+[Explore recorded results](https://dicnunz.github.io/demos/eht-imaging/).
+[Browser inspection source](web/index.html). Open `web/index.html` locally to explore the recorded results; no server or install is needed. Validate the bundle with `python3 scripts/verify_web.py` and `node tests/web_controls.cjs`.
+
 M87 reconstruction from EHT visibilities, repeated after cumulative station removal.
 
 [Video](demo/jansky.mp4) · [Diagnostics](demo/diagnostics.png) · [Method](docs/method.md)
