@@ -10,7 +10,8 @@ import ehtim as eh
 from fetch_data import main as check_hashes
 
 ROOT = Path(__file__).resolve().parents[1]
-REMOVALS = [[], ['PV'], ['PV', 'LM'], ['PV', 'LM', 'AA'], ['PV', 'LM', 'AA', 'AP']]
+ORDER = ['PV', 'LM', 'AA', 'AP', 'JC', 'SM', 'AZ']
+REMOVALS = [ORDER[:i] for i in range(8)]
 
 
 def check_metrics(obs, image, terms, recorded):
@@ -28,14 +29,14 @@ def check_result(path, obs, index, raw_rows, heldout=None):
     meta = json.loads((path / 'metrics.json').read_text())
     stations = sorted(set(obs.data['t1']) | set(obs.data['t2']))
     terms = {'amp': 10}
-    if len(obs.c_phases()):
+    if len(stations) >= 3 and len(obs.c_phases()):
         terms['cphase'] = 100
     if len(stations) >= 4 and len(obs.c_amplitudes(ctype='logcamp')):
         terms['logcamp'] = 100
     assert meta['stage'] == index and meta['removed'] == REMOVALS[index]
     assert meta['stations'] == stations and not set(stations) & set(REMOVALS[index])
     assert meta['visibilities'] == len(obs.data) and meta['raw_rows'] == raw_rows
-    assert meta['closure_phases'] == len(obs.c_phases()) and meta['data_terms'] == terms
+    assert meta['closure_phases'] == (len(obs.c_phases()) if len(stations) >= 3 else 0) and meta['data_terms'] == terms
     assert meta['field_uas'] == 128 and meta['restoring_beam_uas'] == 20
     image = eh.image.load_fits(str(path / 'reconstruction.fits'))
     prior = eh.image.make_square(obs, 48, 128 * eh.RADPERUAS).add_gauss(
@@ -77,7 +78,7 @@ def check_video(video):
     streams = [s for s in metadata['streams'] if s['codec_type'] == 'video']
     assert len(streams) == 1
     assert streams[0]['width'] == 1920 and streams[0]['height'] == 1080
-    assert abs(float(metadata['format']['duration']) - 49) < .1
+    assert abs(float(metadata['format']['duration']) - 65) < .1
     subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(video),
                     '-f', 'null', '-'], check=True)
 
@@ -95,10 +96,22 @@ def main():
         mask = ~np.isin(obs.data['t1'], removed) & ~np.isin(obs.data['t2'], removed)
         rows = set(np.flatnonzero(mask))
         if previous is not None:
-            assert rows < previous
+            assert rows <= previous
+            if previous:
+                assert rows < previous
         previous = rows
         sub.data = obs.data[mask].copy()
-        check_result(ROOT / 'results' / f'stage_{index}', sub, index, raw_rows)
+        path = ROOT / 'results' / f'stage_{index}'
+        if len(sub.data):
+            check_result(path, sub, index, raw_rows)
+        else:
+            meta = json.loads((path / 'metrics.json').read_text())
+            assert meta['stage'] == index and meta['removed'] == removed
+            assert meta['stations'] == sorted(set(ORDER) - set(removed))
+            assert meta['visibilities'] == meta['closure_phases'] == 0
+            assert meta['status'] == 'no_reconstruction' and meta['raw_rows'] == raw_rows
+            assert {p.name for p in path.iterdir()} == {'metrics.json'}, 'No-data stages must not supply an image'
+            print(f'Verified no reconstruction for {len(meta["stations"])} remaining telescopes')
     train, test = obs.copy(), obs.copy()
     mask = np.isin(obs.data['time'], np.unique(obs.data['time'])[::5])
     train.data, test.data = obs.data[~mask].copy(), obs.data[mask].copy()

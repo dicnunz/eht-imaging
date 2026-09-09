@@ -1,0 +1,19 @@
+{
+  "stage": 6,
+  "removed": [
+    "PV",
+    "LM",
+    "AA",
+    "AP",
+    "JC",
+    "SM"
+  ],
+  "stations": [
+    "AZ"
+  ],
+  "visibilities": 0,
+  "closure_phases": 0,
+  "raw_rows": 7447,
+  "status": "no_reconstruction",
+  "reason": "No interferometric baselines remain; no image can be reconstructed."
+}

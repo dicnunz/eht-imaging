@@ -2,15 +2,15 @@
 
 Reconstruct M87 from public Event Horizon Telescope visibilities, then remove telescopes and reconstruct it again.
 
-[Watch the 49-second demo](demo/jansky.mp4) · [Data diagnostics](demo/diagnostics.png) · [Numerical results](results/)
+[Watch the 65-second demo](demo/jansky.mp4) · [Data diagnostics](demo/diagnostics.png) · [Numerical results](results/)
 
 ![Five actual reconstructions](demo/comparison.png)
 
-These are independent positive-pixel optimizations from the same Gaussian starting image. No ring template, downloaded black-hole image or generated imagery enters the reconstruction. The full-array result recovers a bright crescent with substantial artifacts. This is an educational experiment, not a reproduction of the collaboration's published image or its validation campaign.
+The six computed images are independent positive-pixel optimizations from the same Gaussian starting image. No ring template, downloaded black-hole image or generated imagery enters the reconstruction. The full-array result recovers a bright crescent with substantial artifacts. This is an educational experiment, not a reproduction of the collaboration's published image or its validation campaign.
 
 ## Run
 
-Python 3.12, FFmpeg (including ffprobe), and the DejaVu Sans fonts are required. The renderer expects the Debian/Ubuntu `fonts-dejavu-core` paths under `/usr/share/fonts/truetype/dejavu/`. The checked-in results were produced on Linux with a CPU; reconstruction took about one minute for all five stages in this environment.
+Python 3.12, FFmpeg (including ffprobe), and the DejaVu Sans fonts are required. The renderer expects the Debian/Ubuntu `fonts-dejavu-core` paths under `/usr/share/fonts/truetype/dejavu/`. The checked-in results were produced on Linux with a CPU; reconstruction took about one minute for the six stages with data in this environment.
 
 ```bash
 python -m venv .venv
@@ -24,7 +24,7 @@ python scripts/render_demo.py
 python scripts/verify.py
 ```
 
-`--stage 0` runs just the full array. Each stage writes raw and 20 μas restored FITS images, numerical arrays and JSON metrics. The renderer reads those saved results and produces a 1080p H.264 video, poster and comparison image. The demo uses one linear brightness scale for every stage. Brief scene crossfades are presentation transitions, not intermediate reconstructions.
+`--stage 0` runs just the full array; `--stage 5` runs the final two-telescope fit. Stages 0–5 write raw and 20 μas restored FITS images, numerical arrays and JSON metrics. Stages 6–7 retain one and zero telescopes: they write only explicit `no_reconstruction` metadata because no interferometric data remain. The renderer reads those saved results and produces a 1080p H.264 video, poster and comparison image. The demo uses one linear brightness scale for every stage. Brief scene crossfades are presentation transitions, not intermediate reconstructions.
 
 ## Observation and method
 
@@ -41,8 +41,11 @@ The objective combines amplitudes, closure phases and log closure amplitudes wit
 | + LMT (LM) | 5 | 276 | 56 |
 | + ALMA (AA) | 4 | 160 | 48 |
 | + APEX (AP) | 3 | 56 | 0 |
+| + JCMT (JC) | 2 | 24 | 0 |
+| + SMA (SM) | 1 | 0 | 0 |
+| + SMT (AZ) | 0 | 0 | 0 |
 
-The last stage retains SMT, JCMT and SMA. JCMT and SMA share Hawai‘i; after the short-baseline cut, only two sites remain and no closure triangle survives. That stage therefore uses amplitudes and the same regularizers, with unavailable closure terms omitted. The removal order is illustrative, not a telescope-importance ranking.
+The three-telescope stage retains SMT, JCMT and SMA. JCMT and SMA share Hawai‘i; after the short-baseline cut, only two sites remain and no closure triangle survives. Removing JCMT leaves SMT–SMA, one baseline with 24 samples. These two sparse stages use amplitudes and the same regularizers, with unavailable closure terms omitted. The two-telescope amplitude χ² is 0.622 versus 1.411 for its Gaussian prior; such a sparse amplitude-only fit is strongly prior-dependent and does not establish image fidelity. Removing SMA and then SMT completes the sequence down to zero telescopes. With one or zero telescopes, the program and video explicitly report no reconstruction; they do not manufacture an image. The removal order is illustrative, not a telescope-importance ranking.
 
 ## Evidence
 

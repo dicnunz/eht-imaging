@@ -1,0 +1,43 @@
+{
+  "stage": 5,
+  "removed": [
+    "PV",
+    "LM",
+    "AA",
+    "AP",
+    "JC"
+  ],
+  "stations": [
+    "AZ",
+    "SM"
+  ],
+  "visibilities": 24,
+  "closure_phases": 0,
+  "flux_jy": 0.5911549668289287,
+  "chisq": {
+    "amp": 0.6218885954223494
+  },
+  "rounds": [
+    {
+      "amp": 0.6262923296529502
+    },
+    {
+      "amp": 0.6223665504359627
+    },
+    {
+      "amp": 0.6218885954223494
+    }
+  ],
+  "seconds": 0.9535946846008301,
+  "raw_rows": 7447,
+  "prior_chisq": {
+    "amp": 1.4106922951158094
+  },
+  "field_uas": 128,
+  "restoring_beam_uas": 20,
+  "data_terms": {
+    "amp": 10
+  },
+  "max_iterations_per_round": 250,
+  "convergence": "fixed iteration budget; not a proof of global convergence"
+}
