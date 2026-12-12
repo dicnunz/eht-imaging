@@ -1,1 +1,97 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EHT Imaging</title><meta name="description" content="Remove telescopes from the recorded experiment and inspect the resulting constraints."><meta property="og:title" content="EHT Imaging"><meta property="og:description" content="Remove telescopes from the recorded experiment and inspect the resulting constraints."><link rel="stylesheet" href="style.css"></head><body><main><header><a href="https://github.com/dicnunz/eht-imaging">Source &amp; method ↗</a><div class="eyebrow">Recorded results / eht-imaging</div><h1>EHT Imaging</h1><p>Remove telescopes from the recorded experiment and inspect the resulting constraints.</p></header><div class="viewer"><figure class="frame"><canvas id="visual" width="48" height="48" aria-label="Saved restored image, common brightness scale"></canvas><p id="empty" hidden>No reconstruction. No baselines remain.</p></figure><div class="controls"><label for="choice">Choose a recorded result</label><div class="row"><button id="previous" aria-label="Previous result">←</button><select id="choice"></select><button id="next" aria-label="Next result">→</button></div><label for="position">Move through results</label><input id="position" type="range" min="0" value="0" step="1"></div><section><h2 id="caption"></h2><p id="note"></p><div aria-label="Linear intensity scale from zero to the full array peak" style="height:12px;background:linear-gradient(to right,#000,#800000,#ff8000,#ffff80,#fff)"></div><p style="font-size:12px">0 → full-array peak intensity<br>Values above the peak saturate.</p><dl id="meta"></dl></section></div><aside><h2>Method and limitations</h2><p>One day, one band and one regularized imaging method. Sparse fits become strongly prior-dependent. A common display beam and brightness scale do not imply equal resolving power. Lower misfit after removing data does not establish greater image fidelity. The removal order is illustrative.</p><a href="https://github.com/dicnunz/eht-imaging#readme">Read provenance, verification and limitations</a></aside><footer>Controls select existing outputs. No scientific pipeline runs in this page. <a href="sources.json">Asset provenance</a>.</footer><noscript><p>Enable JavaScript to select the recorded outputs, or follow the source link to inspect them directly.</p></noscript></main><script src="data.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EHT Imaging | M87 with fewer stations</title>
+  <meta name="description" content="Explore six reconstructions of M87 and the Fourier samples behind them, from the Event Horizon Telescope’s 11 April 2017 observation.">
+  <meta property="og:title" content="EHT Imaging | M87 with fewer stations">
+  <meta property="og:description" content="Follow the measurements lost as each station leaves the array.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>EHT Imaging</h1>
+      <a href="https://github.com/dicnunz/eht-imaging">Source on GitHub</a>
+    </header>
+    <p class="intro">Remove one station at a time from the Event Horizon Telescope’s observation of M87.
+      Each step pairs a saved reconstruction with the measurements that constrained it.</p>
+    <noscript>To inspect the stages without JavaScript, open the
+      <a href="https://github.com/dicnunz/eht-imaging/blob/main/demo/comparison.png">comparison figure</a>.
+    </noscript>
+
+    <div class="experiment">
+      <div class="controls">
+        <label for="choice">Stations in the array</label>
+        <select id="choice"></select>
+        <div class="stepper">
+          <button id="previous" aria-label="Previous result" title="Restore one station">←</button>
+          <input id="position" type="range" min="0" max="7" step="1" value="0" aria-label="Stations removed">
+          <button id="next" aria-label="Next result" title="Remove one station">→</button>
+        </div>
+      </div>
+
+      <figure class="reconstruction">
+        <figcaption>M87 <span>128 μas field</span></figcaption>
+        <div class="image">
+          <canvas id="visual" width="48" height="48" role="img" aria-label="Restored M87 intensity"></canvas>
+          <div id="scale" aria-hidden="true">20 μas</div>
+          <p id="empty" hidden>No reconstruction</p>
+        </div>
+        <div class="ramp"></div>
+        <div class="legend"><span>0</span><span>Full-array peak</span></div>
+      </figure>
+
+      <figure class="coverage">
+        <figcaption>Fourier coverage <span>Gλ</span></figcaption>
+        <svg viewBox="0 0 400 400" role="img" aria-labelledby="plot-title">
+          <title id="plot-title">Measured spatial frequencies and their reflections</title>
+          <g transform="translate(211 189)">
+            <path class="grid" d="M-160 -180V180 M-80 -180V180 M80 -180V180 M160 -180V180 M-180 -160H180 M-180 -80H180 M-180 80H180 M-180 160H180"/>
+            <path class="axis" d="M0 -180V180 M-180 0H180"/>
+            <path id="lost"/>
+            <path id="kept"/>
+            <g text-anchor="middle" transform="translate(0 201)">
+              <text x="-160">−8</text><text x="-80">−4</text><text>0</text>
+              <text x="80">4</text><text x="160">8</text>
+            </g>
+            <g text-anchor="end" transform="translate(-183 6)">
+              <text y="-160">8</text><text y="-80">4</text><text>0</text>
+              <text y="80">−4</text><text y="160">−8</text>
+            </g>
+            <g class="variable"><text x="171" y="-9">u</text><text x="8" y="-168">v</text></g>
+          </g>
+        </svg>
+        <div class="legend"><span id="retained"></span><span id="removed"></span></div>
+      </figure>
+
+      <section class="readout" aria-labelledby="caption">
+        <h2 id="caption" aria-live="polite"></h2>
+        <p id="note"></p>
+        <dl>
+          <dt>Closure phases</dt><dd id="closure"></dd>
+          <dt>Amplitude χ²</dt><dd id="chi"></dd>
+          <dt>Retained stations</dt><dd id="stations"></dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="method">
+      <h2>Reading the figures</h2>
+      <p>Each visibility samples a spatial frequency, measured here in billions of wavelengths (Gλ).
+        The plot shows both (u, v) and its reflection (−u, −v). Each pair counts once.</p>
+      <p>The six fits share a linear intensity scale and a 20 microarcsecond (μas) restoring beam.
+        As measurements disappear, the Gaussian prior and smoothing have more influence.
+        A lower χ² on fewer samples can still mean a less reliable image.</p>
+    </section>
+    <footer>
+      <span>11 April 2017 at 227.1 GHz · <a href="https://github.com/eventhorizontelescope/2019-D01-01">EHT Collaboration</a></span>
+      <a href="https://github.com/dicnunz/eht-imaging/blob/main/docs/method.md">Method and validation</a>
+      <a href="sources.json">Data checksums</a>
+    </footer>
+  </main>
+</body>
+</html>

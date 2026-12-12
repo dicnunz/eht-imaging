@@ -1,8 +1,8 @@
 # EHT Imaging
 
-M87 reconstruction from EHT visibilities, repeated after cumulative station removal.
+How does the image of M87 change when a telescope drops out? This experiment starts with 694 averaged measurements from seven stations and refits the image after each removal.
 
-[Explore recorded results](https://dicnunz.github.io/demos/eht-imaging/)
+[Compare the reconstructions and Fourier coverage](https://dicnunz.github.io/demos/eht-imaging/)
 
 [Video](demo/jansky.mp4) · [Diagnostics](demo/diagnostics.png) · [Method](docs/method.md)
 
@@ -10,14 +10,18 @@ M87 reconstruction from EHT visibilities, repeated after cumulative station remo
 
 ## Inspect locally
 
-Open [web/index.html](web/index.html) in a browser; no installation is needed. To check the saved assets and controls:
+Open [web/index.html](web/index.html) directly in a browser. Move the slider to see which spatial frequencies disappear. The six images share one intensity scale, so a fainter fit stays faint. With fewer than two stations, no measurements remain.
+
+The viewer works offline. Its data check requires Python with NumPy and Node.js. To verify the pixels, Fourier coordinates, metrics and controls, run
 
 ```sh
 python3 scripts/verify_web.py
 node tests/web_controls.cjs
 ```
 
-## Run
+The viewer uses saved results. To rebuild its data from the pinned arrays, run `python3 scripts/verify_web.py --write`.
+
+## Reconstruct M87
 
 Python 3.12 and FFmpeg. The included results were computed on Linux.
 
@@ -39,8 +43,6 @@ To render the included results, run `python scripts/render_demo.py` after instal
 
 [EHT 2019-D01-01](https://github.com/eventhorizontelescope/2019-D01-01): M87, 11 April 2017, low band, Stokes I. [Checksums](data/provenance.json) identify the included UVFITS file.
 
-Six positive-pixel fits use a common Gaussian prior and display scale. One- and zero-station subsets contain no interferometric measurements and produce no image.
+This single-day experiment omits station-gain self-calibration and uncertainty ensembles. The common Gaussian prior and regularizers strongly constrain sparse-array results. Full-array amplitude χ² is 3.51 and the image retains artifacts. The EHT collaboration's reconstruction and validation are described in [Paper IV](https://doi.org/10.3847/2041-8213/ab0e85).
 
-This single-day experiment omits station-gain self-calibration and uncertainty ensembles. The prior and regularizers strongly constrain sparse-array results. Full-array amplitude χ² is 3.51; the image retains artifacts. The EHT collaboration's reconstruction and validation are described in [Paper IV](https://doi.org/10.3847/2041-8213/ab0e85).
-
-Original code: [MIT](LICENSE). Observation data: ODC-PDDL 1.0; see [upstream terms](data/LICENSE.txt).
+The original code is [MIT licensed](LICENSE). The observation data use [ODC-PDDL 1.0](data/LICENSE.txt).

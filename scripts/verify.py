@@ -1,4 +1,8 @@
 """Independently verify saved predictions against pinned observations and decode demo."""
+
+if not __debug__:
+    raise SystemExit("Verification requires assertions. Run Python without -O, -OO or PYTHONOPTIMIZE.")
+
 import os
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 os.environ.setdefault('OMP_NUM_THREADS', '1')
